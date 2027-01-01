@@ -7,5 +7,6 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||url.origin!==location.origin)return;
  const save=r=>{if(r.ok){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,copy)));}return r;};
  const fixed=url.pathname.startsWith('/models/')||url.pathname.startsWith('/assets/');
- e.respondWith(fixed?caches.match(e.request).then(hit=>hit||fetch(e.request).then(save)):fetch(e.request).then(save).catch(()=>caches.match(e.request).then(hit=>hit||Response.error())));
+ if(e.request.mode==='navigate'){const fresh=fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();return caches.open(CACHE).then(c=>c.put('/',copy)).then(()=>r);}return r;});e.waitUntil(fresh.catch(()=>{}));e.respondWith(caches.match('/',{ignoreVary:true}).then(hit=>hit||fresh));return;}
+ e.respondWith(fixed?caches.match(e.request,{ignoreVary:true}).then(hit=>hit||fetch(e.request).then(save)):fetch(e.request).then(save).catch(()=>caches.match(e.request).then(hit=>hit||Response.error())));
 });
