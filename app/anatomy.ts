@@ -1,3 +1,4 @@
+import {muscleNote} from './muscles';
 import {boneNote} from './bones';
 export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac';
 export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[] = [
@@ -34,5 +35,5 @@ export const EXPLANATIONS:Record<string,string> = {
  'trachea':'The main airway connecting the larynx to the bronchi. Its cartilage supports keep the airway open during breathing.',
  'diaphragm':'A broad muscle separating the chest and abdomen. When it contracts, it increases chest volume and helps draw air into the lungs.',
 };
-export function specificNote(name:string,system:SystemId){return EXPLANATIONS[name.toLowerCase()] ?? (system==='skeletal'?boneNote(name):undefined);}
+export function specificNote(name:string,system:SystemId){return EXPLANATIONS[name.toLowerCase()] ?? (system==='skeletal'?boneNote(name):system==='muscular'?muscleNote(name):undefined);}
 export function explanation(name:string,system:SystemId){return specificNote(name,system) ?? SYSTEMS.find(s=>s.id===system)?.description ?? '';}
