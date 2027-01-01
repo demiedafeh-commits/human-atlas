@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {COURSE} from './course';
+import {COURSES} from './course';
 import {limbNotes} from './muscles';
 import {FEATURES} from './landmarks';
 import type {Atlas,Part,SystemId} from './anatomy';
@@ -86,16 +86,17 @@ const BONE_COUNT:[string,[string,number,string][]][]=[["Skull (22)", [["Cranial 
 
 export function StudyMenu({atlas,onScore,notes,saved,recent,scores,onQuiz,onOpen}:{atlas:Atlas|null;onScore:(section:string,score:number,total:number)=>void;notes:(Item&{text:string})[];saved:Item[];recent:Item[];scores:Score[];onQuiz:(system:SystemId)=>void;onOpen:(id:string)=>void}){
  const [tab,setTab]=useState<'count'|'quiz'|'course'|'saved'|'nerves'|'terms'>('quiz');
+ const [course,setCourse]=useState(0);
  const [written,setWritten]=useState<{section:string;questions:Written[]}|null>(null);
  const startWritten=(topic:Topic,section:string)=>{if(atlas)setWritten({section,questions:makeWritten(atlas,topic)});};
  if(written)return <div className="study-menu"><WrittenQuiz questions={written.questions} onFinish={score=>onScore(written.section,score,written.questions.length)} onClose={()=>setWritten(null)}/></div>;
  const list=(items:Item[],empty:string)=>items.length?items.map(item=><button type="button" className="study-row" key={item.id} onClick={()=>onOpen(item.id)}>{item.name}</button>):<p>{empty}</p>;
  return <div className="study-menu">
-  <div className="study-tabs">{([['quiz','Quiz'],['course','ANA 201'],['saved','My list'],['count','Bone count'],['nerves','Nerves'],['terms','Terms']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
+  <div className="study-tabs">{([['quiz','Quiz'],['course','Courses'],['saved','My list'],['count','Bone count'],['nerves','Nerves'],['terms','Terms']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
   {tab==='quiz'&&<><button type="button" className="study-row" onClick={()=>onQuiz('skeletal')}>Start bone quiz (10 questions)</button><button type="button" className="study-row" onClick={()=>onQuiz('muscular')}>Start muscle quiz (10 questions)</button><h3>ANA 201 written quizzes</h3>{([['upper','Upper limb muscles'],['lower','Lower limb muscles'],['features','Bone features']] as const).map(([topic,label])=><button type="button" className="study-row" key={topic} onClick={()=>startWritten(topic,label)}>{label}</button>)}<h3>Past scores</h3>{scores.length?scores.map((s,i)=><p key={i}>{s.date} · {s.section} · {s.score}/{s.total}</p>):<p>No quizzes yet.</p>}</>}
   {tab==='saved'&&<><h3>Saved</h3>{list(saved,'Tap a structure, then “Save”.')}<h3>My notes</h3>{notes.length?<>{notes.map(n=><button type="button" className="study-row" key={n.id} onClick={()=>onOpen(n.id)}>{n.name}: {n.text}</button>)}<button type="button" className="study-row" onClick={()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([notes.map(n=>`${n.name}\n${n.text}`).join('\n\n')],{type:'text/plain'}));link.download='body-learn-notes.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);}}>Download my notes</button></>:<p>Tap a structure and type under “My notes”.</p>}<h3>Recently viewed</h3>{list(recent,'Nothing yet.')}</>}
   {tab==='nerves'&&NERVES.map(([name,type,role,opening,test])=><p key={name}><b>CN {name}</b> · {type}<br/>Function: {role}<br/>Skull opening: {opening}<br/>Test: {test}</p>)}
-  {tab==='course'&&<><p>Upper and lower limbs, following the course outline.</p>{COURSE.map(topic=><details className="topic" key={topic.title}><summary>{topic.title}</summary><ul>{topic.points.map(point=><li key={point}>{point}</li>)}</ul></details>)}</>}
+  {tab==='course'&&<><div className="study-tabs">{COURSES.map((c,i)=><button type="button" key={c.code} aria-pressed={course===i} onClick={()=>setCourse(i)}>{c.code}</button>)}</div><p>{COURSES[course].name}</p>{COURSES[course].topics.map(topic=><details className="topic" key={topic.title}><summary>{topic.title}</summary><ul>{topic.points.map(point=><li key={point}>{point}</li>)}</ul></details>)}</>}
   {tab==='count'&&<><p><b>Adult skeleton: 206 bones</b><br/>Axial 80 · Appendicular 126. Totals vary a little between people, and sesamoid bones other than the patellae are not counted.</p>{BONE_COUNT.map(([group,rows])=><section key={group}><h3>{group}</h3>{rows.map(([bone,count,note])=><div className="count-row" key={bone}><span>{bone}{note&&<small>{note}</small>}</span><b>{count}</b></div>)}</section>)}</>}
   {tab==='terms'&&TERMS.map(([term,meaning])=><p key={term}><b>{term}</b><br/>{meaning}</p>)}
  </div>;
