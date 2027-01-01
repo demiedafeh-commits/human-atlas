@@ -94,3 +94,15 @@ h1 .edition{font-family:inherit;font-weight:500;font-size:10px;letter-spacing:.0
 .zoom-label:not([data-slot]){position:absolute;transform:translate(-50%,-50%);pointer-events:auto;max-width:140px;padding:4px 7px;border-radius:6px;background:#202e3be6;color:#fff;font-size:11px;line-height:1.3;text-transform:capitalize}
 .zoom-label:not([data-slot]):hover{background:#202e3b;color:#fff}
 @media(max-height:600px) and (orientation:landscape){.mode-switch{bottom:auto;top:16px}}
+
+/* Dark mode */
+:root.dark{color-scheme:dark;color:#e6eaee;background:#0f1317;--background:#0f1317;--foreground:#e6eaee;--card:#1a2026;--card-foreground:#e6eaee;--popover:#1a2026;--popover-foreground:#e6eaee;--primary:#9fc3d6;--primary-foreground:#10171c;--secondary:#252d34;--secondary-foreground:#e6eaee;--muted:#252d34;--muted-foreground:#a3aeb8;--accent:#2a333b;--accent-foreground:#ffffff;--border:#ffffff1c;--input:#ffffff26;--ring:#9fc3d6}
+.dark .vignette{background:radial-gradient(ellipse at 51% 43%,transparent 35%,#00000055 100%)}
+.dark .glass,.dark .layers-panel.mobile-open,.dark .detail-sheet,.dark .bottom-dock,.dark .top-actions button,.dark .anatomy-search-results{background:#1a2026ee!important;border-color:#ffffff1c!important;color:#e6eaee!important}
+.dark .top-actions button:hover{background:#2a333b!important}
+.dark :is(h1,.panel-heading,.explode-label,.structure-title,.about-copy strong,.about-copy h3,.structure-meta strong,.enabled .system-name,.mode-switch button){color:#e6eaee!important}
+.dark :is(.eyebrow,.identity-meta,.system-name,.system-count,.panel-foot,.panel-foot button,.scene-caption,.studio-footer,.studio-footer button,.view-controls button,.dock-reset,.dock-layers,.slider-endpoints,.structure-description,.context-note,.structure-meta,.about-copy,.search-note,.layer-presets button,.secondary-action,.member-list h3,h1 .edition){color:#a3aeb8!important}
+.dark :is(.about-copy a,.source-link){color:#9fc3d6}
+.dark .layer-presets,.dark .explode-label output,.dark .panel-heading .small-number,.dark .search-panel [data-slot=input-group]{background:#252d34;color:#e6eaee}
+.dark .layer-presets button[aria-pressed=true],.dark .view-controls .active,.dark .mode-switch button:not([data-slot])[aria-pressed=true],.dark .primary-action{background:#3b5261!important;color:#fff!important}
+.dark .explode-control [data-slot=slider-thumb]{background:#9fc3d6;border-color:#1a2026}
