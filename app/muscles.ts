@@ -179,3 +179,11 @@ export function muscleNote(name:string):string|undefined{
  const note=NOTES.find(([pattern])=>pattern.test(key));
  return note&&`Origin: ${note[1]}.\nInsertion: ${note[2]}.\nAction: ${note[3]}.\nNerve: ${note[4]}.`;
 }
+/** Rows of NOTES belonging to each limb, used by the quizzes. */
+export function limbNotes(limb:'upper'|'lower',names:string[]){
+ const rows=limb==='upper'?NOTES.slice(0,58):NOTES.slice(58,111);
+ return rows.flatMap(([pattern,origin,insertion,action,nerve])=>{
+  const name=names.map(n=>n.toLowerCase().replace(/\b(left|right)\b\s*/g,'').trim()).find(n=>pattern.test(n));
+  return name?[{name,origin,insertion,action,nerve}]:[];
+ });
+}
