@@ -3,6 +3,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {landmarks,type Landmark} from './landmarks';
 import {createExplosionLayout} from './explosion-layout';
 import {decodeModelResponse} from './model-download';
 import {PointerTap} from './pointer-tap';
@@ -43,6 +44,28 @@ export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:P
   const hover=document.createElement('div');hover.className='part-hover';hover.setAttribute('role','tooltip');hover.hidden=true;el.appendChild(hover);
   const labelLayer=document.createElement('div');labelLayer.className='zoom-labels';el.appendChild(labelLayer);
   let labelsPending=false,lastRender=0;
+  // Named features of a single isolated bone.
+  const markLayer=document.createElement('div');markLayer.className='landmarks';el.appendChild(markLayer);
+  let markKey='',marks:{mark:Landmark;label:HTMLSpanElement;dot:HTMLElement;line:HTMLElement}[]=[],markPart=-1;
+  const drawMarks=(s:SceneState)=>{
+   const index=s.isolate&&!s.quiz&&s.selected.length<=2?atlas.parts.findIndex((p,i)=>p.system==='skeletal'&&!!pickers[i]&&s.selected.includes(p.id)):-1;
+   const key=String(index);
+   if(key!==markKey){markKey=key;markPart=index;markLayer.replaceChildren();marks=index<0?[]:landmarks(atlas.parts[index].name,pickers[index]!.geometry.getAttribute('position').array).map(mark=>{const label=document.createElement('span'),dot=document.createElement('i'),line=document.createElement('b');label.textContent=mark.label;markLayer.append(line,dot,label);return{mark,label,dot,line};});}
+   if(markPart<0)return;
+   const mesh=pickers[markPart]!,w=el.clientWidth,h=el.clientHeight,at=new T.Vector3(),direction=new T.Vector3();
+   const middle=bounds[markPart].getCenter(new T.Vector3()).add(mesh.position).project(camera);const middleX=(middle.x+1)*w/2;
+   const points=marks.map(m=>{at.fromArray(m.mark.point).add(mesh.position);const distance=at.distanceTo(camera.position);raycaster.set(camera.position,direction.copy(at).sub(camera.position).normalize());const hit=raycaster.intersectObject(mesh,false)[0];at.project(camera);return{...m,x:(at.x+1)*w/2,y:(1-at.y)*h/2,behind:!!hit&&hit.distance<distance-.008};});
+   for(const side of [-1,1]){
+    let last=-Infinity;
+    points.filter(p=>(p.x<middleX?-1:1)===side).sort((a,b)=>a.y-b.y).forEach(p=>{
+     const y=Math.max(p.y,last+23);last=y;const x=Math.max(6,Math.min(w-6,p.x+side*26));
+     p.dot.style.transform=`translate(${p.x-3}px,${p.y-3}px)`;
+     p.label.style.transform=`translate(${x}px,${y}px) translate(${side<0?'-100%':'0'},-50%)`;
+     p.line.style.width=`${Math.hypot(x-p.x,y-p.y)}px`;p.line.style.transform=`translate(${p.x}px,${p.y}px) rotate(${Math.atan2(y-p.y,x-p.x)}rad)`;
+     for(const node of [p.label,p.dot,p.line])node.classList.toggle('behind',p.behind);
+    });
+   }
+  };
   type Target={index:number;x:number;y:number;left:number;right:number;top:number;bottom:number};let targets:Target[]=[];
   const projected=new T.Vector3();
   const findTarget=(x:number,y:number,radius:number)=>{
@@ -101,7 +124,7 @@ export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:P
   // Name whatever is actually in view once the camera is close and has stopped moving.
   const showLabels=()=>{
    labelLayer.replaceChildren();
-   if(amount>.05||camera.position.distanceTo(controls.target)>2.4)return;
+   if(latest.current.isolate||amount>.05||camera.position.distanceTo(controls.target)>2.4)return;
    const w=el.clientWidth,h=el.clientHeight,top=h>600?180:70,bottom=h>600?h-230:h-90;
    const candidates=pickers.map((mesh,i)=>mesh&&data[i*4+3]>.5&&atlas.parts[i].system!=='integumentary'?i:-1).filter(i=>i>=0);
    const found=new Map<number,{x:number;y:number}>();
@@ -148,12 +171,12 @@ export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:P
     lastIsolate=isolateKey;
    }
    controls.enableRotate=amount<.8;controls.mouseButtons.LEFT=amount<.8?T.MOUSE.ROTATE:T.MOUSE.PAN;controls.touches.ONE=amount<.8?T.TOUCH.ROTATE:T.TOUCH.PAN;ground.visible=platform.visible=ring.visible=innerRing.visible=amount<.5&&!s.isolate;markers.visible=amount>.75;controls.autoRotate=s.rotate&&!s.isolate&&amount<.4;controls.autoRotateSpeed=.65;controls.update();if(controls.autoRotate)dirty=true;
-   if(dirty){renderer.render(scene,camera);labelsPending=true;lastRender=performance.now();labelLayer.replaceChildren();targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
+   if(dirty){renderer.render(scene,camera);if(ready)drawMarks(s);labelsPending=true;lastRender=performance.now();labelLayer.replaceChildren();targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
    else if(ready&&labelsPending&&performance.now()-lastRender>250){labelsPending=false;showLabels();}
 
   };animate();
   const contextLost=(e:Event)=>{e.preventDefault();onError('The 3D session was paused by your device. Reload to continue.');};renderer.domElement.addEventListener('webglcontextlost',contextLost);
-  return()=>{disposed=true;abort.abort();cancelAnimationFrame(frame);observer.disconnect();themeObserver.disconnect();controls.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();partTexture.dispose();selectionTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();hover.remove();labelLayer.remove();renderer.dispose();renderer.domElement.remove();};
+  return()=>{disposed=true;abort.abort();cancelAnimationFrame(frame);observer.disconnect();themeObserver.disconnect();controls.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();partTexture.dispose();selectionTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();hover.remove();labelLayer.remove();markLayer.remove();renderer.dispose();renderer.domElement.remove();};
  },[atlas]);
  return <div className="scene" ref={host}/>;
 }
