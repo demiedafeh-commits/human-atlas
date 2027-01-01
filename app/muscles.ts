@@ -1,4 +1,4 @@
-// Limb, head and neck muscles: [pattern, origin, insertion, action, nerve supply].
+// Muscles: [pattern, origin, insertion, action, nerve supply].
 const NOTES:[RegExp,string,string,string,string][]=[
  [/part of trapezius/,"Occipital bone, ligamentum nuchae and spines of C7–T12","Lateral third of clavicle, acromion and spine of scapula","Upper fibres elevate, middle retract, lower depress the scapula; upper and lower rotate it upwards","Spinal accessory nerve (CN XI); C3–C4 sensory"],
  [/^levator scapulae/,"Transverse processes of C1–C4","Medial border of scapula above the spine","Elevates the scapula","Dorsal scapular (C5) and C3–C4"],
@@ -152,6 +152,27 @@ const NOTES:[RegExp,string,string,string,string][]=[
  [/^thyro-arytenoid/,"Back of thyroid cartilage angle","Anterolateral surface of arytenoid","Relaxes the vocal ligaments","Recurrent laryngeal (CN X)"],
  [/^vocalis/,"Back of thyroid cartilage angle","Vocal process and ligament","Fine control of vocal fold tension","Recurrent laryngeal (CN X)"],
  [/^aryepiglotticus/,"Apex of arytenoid","Side of epiglottis","Narrows the laryngeal inlet","Recurrent laryngeal (CN X)"],
+ [/^diaphragm/,"Xiphoid process, lower six ribs and cartilages, and lumbar vertebrae (crura)","Central tendon","Main muscle of inspiration","Phrenic (C3–C5)"],
+ [/^external intercostal/,"Lower border of the rib above","Upper border of the rib below","Raises the ribs in inspiration","Intercostal nerves"],
+ [/^internal intercostal/,"Costal groove of the rib above","Upper border of the rib below","Depresses the ribs in forced expiration; the front part helps inspiration","Intercostal nerves"],
+ [/^innermost intercostal/,"Inner surface of the rib above","Inner surface of the rib below","Acts with the internal intercostals","Intercostal nerves"],
+ [/^transversus thoracis/,"Back of lower sternum and xiphoid","Costal cartilages 2–6","Weakly depresses the ribs","Intercostal nerves"],
+ [/^serratus posterior superior/,"Ligamentum nuchae and spines of C7–T3","Ribs 2–5","Raises the upper ribs","Intercostal nerves (T2–T5)"],
+ [/^serratus posterior inferior/,"Spines of T11–L2","Ribs 9–12","Draws the lower ribs down","Anterior rami of T9–T12"],
+ [/levatores costarum/,"Transverse processes of C7–T11","Rib below, near its tubercle","Raise the ribs","Posterior rami of thoracic nerves"],
+ [/^external oblique/,"Outer surfaces of ribs 5–12","Linea alba, pubic tubercle and iliac crest","Compresses the abdomen; flexes and rotates the trunk","Thoraco-abdominal (T7–T11) and subcostal"],
+ [/^splenius capitis/,"Ligamentum nuchae and spines of C7–T3","Mastoid process and superior nuchal line","Extends the head; turns it to the same side","Posterior rami of cervical nerves"],
+ [/^splenius cervicis/,"Spines of T3–T6","Transverse processes of C1–C3","Extends and rotates the neck","Posterior rami of cervical nerves"],
+ [/^(iliocostalis|longissimus|spinalis)/,"Erector spinae group: sacrum, iliac crest, vertebrae or ribs, depending on the part","Ribs, transverse or spinous processes, or skull, higher up","Extends the spine; one side bends it sideways","Posterior rami of spinal nerves"],
+ [/^semispinalis/,"Transverse processes of cervical and thoracic vertebrae","Spines several levels higher, or occipital bone (capitis)","Extends the head, neck and upper spine","Posterior rami of spinal nerves"],
+ [/rotator$/,"Transverse process of a vertebra","Spine or lamina one or two levels above","Helps rotate and steady the spine","Posterior rami of spinal nerves"],
+ [/interspinal/,"Spine of a vertebra","Spine of the vertebra above","Helps extend and steady the spine","Posterior rami of spinal nerves"],
+ [/intertransversari/,"Transverse process of a vertebra","Transverse process of the next vertebra","Steadies and side-bends the spine","Spinal nerve rami"],
+ [/^coccygeus/,"Ischial spine","Lower sacrum and coccyx","Supports the pelvic floor","Anterior rami of S4–S5"],
+ [/^iliococcygeus/,"Tendinous arch of obturator fascia and ischial spine","Coccyx and anococcygeal body","Supports the pelvic organs (part of levator ani)","Nerve to levator ani (S4) and pudendal"],
+ [/^pubococcygeus/,"Back of pubis and tendinous arch","Coccyx and anococcygeal body","Supports the pelvic organs (part of levator ani)","Nerve to levator ani (S4) and pudendal"],
+ [/^puborectalis/,"Back of pubis","Loops behind the rectum to join its partner","Keeps the anorectal angle, maintaining continence","Nerve to levator ani (S4) and pudendal"],
+ [/^external anal sphincter/,"Perineal body","Anococcygeal body, around the anal canal","Voluntary closure of the anus","Inferior rectal branch of pudendal (S2–S4)"],
 ];
 export function muscleNote(name:string):string|undefined{
  const key=name.toLowerCase().replace(/\b(left|right)\b\s*/g,'').trim();
