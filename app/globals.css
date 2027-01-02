@@ -151,3 +151,6 @@ h1 .edition{font-family:inherit;font-weight:500;font-size:10px;letter-spacing:.0
 .study-row:not([data-slot]).wrong{background:#a8574a;color:#fff;opacity:1}
 .written strong{display:block;margin-bottom:10px}.written .study-row{text-transform:none}
 .count-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}.count-row small{display:block;font-size:12px;opacity:.7;line-height:1.5}
+.update-notice{z-index:70}
+.update-notice p{margin:0 0 16px;font-size:14px;line-height:1.6}
+.update-notice button.later:not([data-slot]),.update-notice button.later:not([data-slot]):hover{margin-top:6px;background:transparent;color:inherit}
