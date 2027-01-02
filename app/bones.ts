@@ -21,7 +21,7 @@ const NOTES:[RegExp,string][]=[
  [/lumbar vertebra$/,'Lower back vertebra with a large kidney-shaped body and short, broad spinous process. Bears much of the body weight.'],
  [/^sacrum$/,'Triangular bone of five fused vertebrae. Joins the hip bones at the sacroiliac joints and has sacral foramina for nerves.'],
  [/costal cartilage$/,'Hyaline cartilage extending from the front of a rib, giving the chest wall flexibility. Ribs 1–7 attach to the sternum through their own cartilages.'],
- [/\brib$/,'Curved flat bone of the thoracic cage. Ribs 1–7 are true ribs, 8–10 false ribs and 11–12 floating ribs. A typical rib has a head, neck, tubercle and shaft.'],
+ [/\brib$/,'Curved flat bone of the thoracic cage. Ribs 1–7 are true ribs, 8–12 false ribs, of which 11–12 are floating ribs. A typical rib has a head, neck, tubercle and shaft.'],
  [/^manubrium$/,'Upper part of the sternum. Articulates with the clavicles and first costal cartilages; has the jugular notch and meets the body at the sternal angle.'],
  [/^body of sternum$/,'Long middle part of the sternum, receiving costal cartilages on each side.'],
  [/^xiphoid process$/,'Small lower tip of the sternum. Cartilaginous in youth and ossifies with age.'],
